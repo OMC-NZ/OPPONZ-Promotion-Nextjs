@@ -30,7 +30,7 @@ export default function FindX10HasselbladTeleconverterKitPage() {
 
           <Image
             className={style.productImage}
-            src="/imgs/events/findx10-teleconverter/teleconverter.webp"
+            src="/imgs/specs/findx10-teleconverter/teleconverter.webp"
             alt="Find X10 Pro Max with Hasselblad teleconverter kit"
             width={6123}
             height={4082}
@@ -47,7 +47,7 @@ export default function FindX10HasselbladTeleconverterKitPage() {
             <div className={style.feature}>
               <Image
                 className={style.featureIcon}
-                src="/imgs/events/findx10-teleconverter/co-engineered.svg"
+                src="/imgs/specs/findx10-teleconverter/co-engineered.svg"
                 alt=""
                 width={144}
                 height={102}
@@ -59,7 +59,7 @@ export default function FindX10HasselbladTeleconverterKitPage() {
             <div className={style.feature}>
               <Image
                 className={style.featureIcon}
-                src="/imgs/events/findx10-teleconverter/dual-stabilization.svg"
+                src="/imgs/specs/findx10-teleconverter/dual-stabilization.svg"
                 alt=""
                 width={147}
                 height={96}
@@ -71,7 +71,7 @@ export default function FindX10HasselbladTeleconverterKitPage() {
             <div className={style.feature}>
               <Image
                 className={style.featureIcon}
-                src="/imgs/events/findx10-teleconverter/stage-tuned.svg"
+                src="/imgs/specs/findx10-teleconverter/stage-tuned.svg"
                 alt=""
                 width={122}
                 height={103}
@@ -87,7 +87,7 @@ export default function FindX10HasselbladTeleconverterKitPage() {
       <section className={style.detailImageSection} aria-label="Teleconverter kit details">
         <Image
           className={style.detailImage}
-          src="/imgs/events/findx10-teleconverter/OPPO-Teleconverter-Landing-Page_Low-Res.jpg"
+          src="/imgs/specs/findx10-teleconverter/OPPO-Teleconverter-Landing-Page_Low-Res.jpg"
           alt="OPPO Find X10 series teleconverter kit product details"
           width={1920}
           height={15035}

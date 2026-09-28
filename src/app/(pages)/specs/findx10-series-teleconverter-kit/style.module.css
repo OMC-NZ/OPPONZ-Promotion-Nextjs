@@ -6,10 +6,11 @@
 
 .banner {
   position: relative;
+  isolation: isolate;
   width: 100%;
   overflow: hidden;
   background-color: #f8f4ee;
-  background-image: url("/imgs/events/findx10-teleconverter/background.webp");
+  background-image: url("/imgs/specs/findx10-teleconverter/background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -79,7 +80,7 @@
 .buyModalOverlay {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 9999;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -88,18 +89,19 @@
 
 .buyModal {
   position: relative;
-  width: min(520px, 100%);
-  min-height: 280px;
+  z-index: 1;
+  width: min(760px, 100%);
+  min-height: 360px;
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
-  border-radius: 12px;
+  border-radius: 0;
   background: #fff;
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.24);
 }
 
 .buyModalClose {
   position: absolute;
-  top: 16px;
+  top: 17px;
   right: 18px;
   display: grid;
   place-items: center;
@@ -113,15 +115,55 @@
   cursor: pointer;
 }
 
+.buyModalContent {
+  padding: 28px 48px 52px;
+}
+
 .buyModalTitle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+  margin: 0;
+  font-family: "OPPOSans-Bold";
+  font-size: 20px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.storeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 128px));
+  justify-content: center;
+  gap: 9px;
+  max-width: 672px;
+  margin: 42px auto 0;
+}
+
+.storeCard {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 100px;
+  padding: 14px;
   border: 0;
+  border-radius: 7px;
+  background: #f5f5f5;
+  color: #111;
+  font-family: "OPPOSans-Bold";
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.storeCard span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.storeLogo {
+  display: block;
+  max-width: 88%;
+  max-height: 54px;
+  object-fit: contain;
 }
 
 .features {
@@ -407,6 +449,30 @@
 
   .detailImageSection {
     padding: 0;
+  }
+
+  .buyModalOverlay {
+    padding: 16px;
+  }
+
+  .buyModal {
+    min-height: 320px;
+  }
+
+  .buyModalContent {
+    padding: 28px 18px 34px;
+  }
+
+  .storeGrid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 116px));
+    gap: 8px;
+    margin-top: 34px;
+  }
+
+  .storeCard {
+    width: 116px;
+    height: 90px;
+    font-size: 13px;
   }
 }
 
