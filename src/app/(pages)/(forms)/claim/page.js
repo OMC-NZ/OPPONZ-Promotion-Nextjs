@@ -144,6 +144,7 @@ export default function Claim() {
     const verifyRecaptcha = useRecaptchaAction();
     const claimInitializedRef = useRef(false);
     const claimHasLeftRef = useRef(false);
+    const submitInFlightRef = useRef(false);
     const giftItems = getPromotionGiftItems(selectedPromotion);
     const canSelectGift = giftItems.some((giftItem) => giftItem.options.length > 1);
     const [selectedGiftOptions, setSelectedGiftOptions] = useState(() => (
@@ -288,19 +289,20 @@ export default function Claim() {
     };
 
     const handleBackToEdit = () => {
-        if (isSubmitting) return;
+        if (isSubmitting || submitInFlightRef.current) return;
 
         setIsReviewing(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const handleCancelSubmitResult = () => {
+        submitInFlightRef.current = false;
         setSubmitResult(null);
         setSubmitError("");
     };
 
     const validateFields = () => {
-        if (isSubmitting) return;
+        if (isSubmitting || submitInFlightRef.current) return;
 
         setTermsError(!isTermsAccepted);
 
@@ -323,8 +325,9 @@ export default function Claim() {
     };
 
     const handleConfirmSubmit = async () => {
-        if (isSubmitting) return;
+        if (isSubmitting || submitInFlightRef.current) return;
 
+        submitInFlightRef.current = true;
         setIsSubmitting(true);
         setSubmitError("");
 
@@ -337,7 +340,11 @@ export default function Claim() {
 
             const response = await submitClaim(buildClaimPayload(reviewData, recaptcha), recaptcha);
             setSubmitResult(response);
+            if (!response?.success) {
+                submitInFlightRef.current = false;
+            }
         } catch (error) {
+            submitInFlightRef.current = false;
             setSubmitError(error?.message || "Unable to submit claim. Please try again.");
             console.error(error);
         } finally {

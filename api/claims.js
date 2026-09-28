@@ -7,6 +7,7 @@ export const submitClaim = async (claimBody, recaptcha) => {
     try {
         return await fetchHomePromos(CLAIMS_ENDPOINT, {
             method: "POST",
+            timeout: 120000,
             headers: {
                 ...(recaptcha?.token ? { "x-recaptcha-token": recaptcha.token } : {}),
                 ...(recaptcha?.action ? { "x-recaptcha-action": recaptcha.action } : {}),
