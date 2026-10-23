@@ -98,6 +98,9 @@ const buildClaimPayload = (data, recaptcha) => {
     const formData = new FormData();
     const imeiScreenshotFile = data.documents?.find((document) => document.label === "IMEI Screenshot")?.file;
     const proofOfPurchaseFile = data.documents?.find((document) => document.label === "Proof of Purchase")?.file;
+    const giftAliases = (data.selectedGifts || []).map((gift) => (
+        gift.alias || gift.label || gift.name || ""
+    ));
 
     appendClaimField(formData, "promotion_id", data.promotion.promotionId || data.promotion.promotion_id || data.promotion.id);
     appendClaimField(formData, "imei", data.verifiedImei);
@@ -120,7 +123,7 @@ const buildClaimPayload = (data, recaptcha) => {
     appendClaimField(formData, "city", data.city);
     appendClaimField(formData, "postcode", data.postcode);
     appendClaimField(formData, "instructions", data.instructions || "");
-    appendClaimField(formData, "gift_alias", data.selectedGifts?.[0]?.alias || data.selectedGifts?.[0]?.label || data.selectedGifts?.[0]?.name || "");
+    appendClaimField(formData, "gift_alias", JSON.stringify(giftAliases));
     appendClaimField(formData, "recaptcha_token", recaptcha?.token || "");
     appendClaimField(formData, "recaptcha_action", recaptcha?.action || "claim_submit");
 
