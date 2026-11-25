@@ -9,6 +9,7 @@ import { FaAngleRight } from "react-icons/fa";
 import style from "./style.module.css";
 import DetailsModal from "./modal/index";
 import { submitClaim } from "@api/claims";
+import { buildGiftItems } from "@api/promotionEligibility";
 import useRecaptchaAction from "@hooks/useRecaptchaAction";
 import {
     DeliveryAddressCard,
@@ -37,14 +38,16 @@ const isGiftVisible = (gift) => [0, 2].includes(Number(gift?.status ?? 0));
 const isGiftOutOfStock = (gift) => Number(gift?.status ?? 0) === 2;
 
 const getPromotionGiftItems = (promotion) => {
+    if (promotion.gifts?.length) {
+        return buildGiftItems(promotion.gifts, promotion.promotionId || promotion.promotion_id || promotion.id);
+    }
+
     if (promotion.giftItems?.length) {
         return promotion.giftItems.map((giftItem) => ({
             ...giftItem,
             options: giftItem.options?.filter(isGiftVisible) || [],
         })).filter((giftItem) => giftItem.options.length > 0);
     }
-
-    if (promotion.gifts?.length) return [];
 
     return [{
         id: "default-gift",
@@ -59,6 +62,19 @@ const getInitialGiftOptions = (giftItems) => (
         giftItem.options.find(isGiftAvailable)?.id,
     ]))
 );
+
+const getGiftCombinations = (giftItems) => {
+    const combinations = new Map();
+    giftItems.forEach((item) => {
+        const id = String(item.gift_comb ?? "").trim();
+        if (!combinations.has(id)) combinations.set(id, { id, items: [] });
+        combinations.get(id).items.push(item);
+    });
+    return Array.from(combinations.values(), (combination) => ({
+        ...combination,
+        available: combination.items.every((item) => item.options.some(isGiftAvailable)),
+    }));
+};
 
 const normalizeSlug = (value) => {
     const slug = Array.isArray(value) ? value.join("/") : value;
@@ -149,12 +165,22 @@ export default function Claim() {
     const claimHasLeftRef = useRef(false);
     const submitInFlightRef = useRef(false);
     const giftItems = getPromotionGiftItems(selectedPromotion);
-    const canSelectGift = giftItems.some((giftItem) => giftItem.options.length > 1);
+    const giftCombinations = getGiftCombinations(giftItems);
+    const [selectedGiftComb, setSelectedGiftComb] = useState(null);
+    const [giftError, setGiftError] = useState("");
+    const giftPanelRef = useRef(null);
+    const selectedCombination = giftCombinations.find((combination) => combination.id === selectedGiftComb);
+    const activeGiftItems = selectedCombination?.items || [];
+    const canSelectGift = giftCombinations.length > 1 || activeGiftItems.some((giftItem) => giftItem.options.length > 1);
     const [selectedGiftOptions, setSelectedGiftOptions] = useState(() => (
         getInitialGiftOptions(getPromotionGiftItems(defaultPromotion))
     ));
 
     const handleGiftOptionSelect = (giftItemId, optionId) => {
+        if (!activeGiftItems.some((item) => item.id === giftItemId && item.options.some((option) => (
+            option.id === optionId && isGiftAvailable(option)
+        )))) return;
+        setGiftError("");
         setSelectedGiftOptions((currentOptions) => ({
             ...currentOptions,
             [giftItemId]: optionId,
@@ -166,7 +192,7 @@ export default function Claim() {
     const purchaseInformationSection = usePurchaseInformationSection();
 
     const termsRef = useRef(null);
-    const selectedGifts = giftItems.map((giftItem) => {
+    const selectedGifts = activeGiftItems.map((giftItem) => {
         const selectedOption = giftItem.options.find((option) => (
             option.id === selectedGiftOptions[giftItem.id] && isGiftAvailable(option)
         ));
@@ -179,6 +205,8 @@ export default function Claim() {
             label: selectedOption?.label || "Included",
         };
     }).filter(Boolean);
+    const isGiftSelectionValid = Boolean(selectedCombination?.available
+        && selectedGifts.length === activeGiftItems.length);
     const selectedGiftLabels = selectedGifts.map((gift) => (
         gift.label !== "Included" ? `${gift.name} (${gift.label})` : gift.name
     ));
@@ -241,6 +269,7 @@ export default function Claim() {
             const nextGiftItems = getPromotionGiftItems(nextPromotion);
             setSelectedPromotion(nextPromotion);
             setSelectedGiftOptions(getInitialGiftOptions(nextGiftItems));
+            setSelectedGiftComb(getGiftCombinations(nextGiftItems).find((combination) => combination.available)?.id ?? null);
             setIsClaimReady(true);
             sessionStorage.removeItem("oppoClaimDraft");
         } catch {
@@ -308,8 +337,10 @@ export default function Claim() {
         if (isSubmitting || submitInFlightRef.current) return;
 
         setTermsError(!isTermsAccepted);
+        setGiftError(isGiftSelectionValid ? "" : "Please select an available gift combination.");
 
         const sectionResults = [
+            { isValid: isGiftSelectionValid, firstInvalidRef: giftPanelRef },
             yourDetailsSection.validate(),
             deliveryAddressSection.validate(),
             purchaseInformationSection.validate(),
@@ -329,6 +360,10 @@ export default function Claim() {
 
     const handleConfirmSubmit = async () => {
         if (isSubmitting || submitInFlightRef.current) return;
+        if (!isGiftSelectionValid) {
+            setSubmitError("Please select an available gift combination.");
+            return;
+        }
 
         submitInFlightRef.current = true;
         setIsSubmitting(true);
@@ -459,10 +494,35 @@ export default function Claim() {
                                 </dl>
                             </div>
                         </div>
-                        <div className={style.giftOptionPanel}>
+                        <div className={style.giftOptionPanel} ref={giftPanelRef}>
                             <p>{canSelectGift ? "Choose Your Gift *" : "Selected Gift *"}</p>
+                            {giftCombinations.length > 1 && (
+                                <fieldset className={style.giftCombinations}>
+                                    <legend>Gift Combination *</legend>
+                                    {giftCombinations.map((combination, index) => (
+                                        <label className={style.giftCombination} key={combination.id}>
+                                            <input
+                                                type="radio"
+                                                name="gift-combination"
+                                                value={combination.id}
+                                                checked={selectedGiftComb === combination.id}
+                                                disabled={!combination.available}
+                                                onChange={() => {
+                                                    setSelectedGiftComb(combination.id);
+                                                    setGiftError("");
+                                                }}
+                                            />
+                                            <span>
+                                                Option {index + 1}: {combination.items.map((item) => item.name).join(" + ")}
+                                                {!combination.available && " (Out of stock)"}
+                                            </span>
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            )}
+                            {giftError && <span className={style.inlineFieldError} role="alert">{giftError}</span>}
                             <div className={style.giftItems}>
-                                {giftItems.map((giftItem) => {
+                                {(selectedCombination ? activeGiftItems : giftCombinations.length === 1 ? giftItems : []).map((giftItem) => {
                                     const itemCanSelect = giftItem.options.filter(isGiftAvailable).length > 1;
                                     return (
                                         <div className={style.giftItem} key={giftItem.id}>
@@ -479,6 +539,7 @@ export default function Claim() {
                                                             className={`${style.giftOptionButton} ${isSelected ? style.giftOptionButtonActive : ""} ${isOutOfStock ? style.giftOptionButtonOutOfStock : ""}`}
                                                             onClick={() => handleGiftOptionSelect(giftItem.id, option.id)}
                                                             disabled={isOutOfStock || !itemCanSelect}
+                                                            aria-pressed={isSelected}
                                                             aria-label={isOutOfStock ? `${option.label} out of stock` : option.label}
                                                             title={isOutOfStock ? "Out of stock" : undefined}
                                                         >

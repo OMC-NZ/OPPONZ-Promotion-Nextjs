@@ -5,11 +5,14 @@ import Noname from "./components/noname";
 import Process from "./components/process";
 import MonthlyPromotions from "./components/monthly";
 import CurrentEvents from "./components/currentevents";
+import HomeAnnouncement from "./components/announcement";
+import homeAnnouncement from "../../../../data/homeAnnouncement";
 
 export default function Home() {
     return (
         <>
             <title>OPPO NZ Promotions</title>
+            <HomeAnnouncement {...homeAnnouncement} />
             <div className={style.oc_container}>
                 <Noname />
                 <svg viewBox="0 0 300 100" preserveAspectRatio="none" className={`hidden md:block ${style.top_radian}`}>

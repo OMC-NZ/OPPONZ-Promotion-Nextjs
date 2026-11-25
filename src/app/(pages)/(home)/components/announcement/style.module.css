@@ -1,0 +1,70 @@
+.announcement {
+  --artwork-max-size: 680px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.announcement::backdrop {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.closeButton {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+
+.closeButton svg {
+  width: 24px;
+  height: 24px;
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(var(--artwork-max-size), calc(100vw - 40px));
+  max-height: min(var(--artwork-max-size), calc(100vh - 104px));
+  max-height: min(var(--artwork-max-size), calc(100dvh - 104px));
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.placeholder {
+  width: min(440px, calc(100vw - 40px), calc((100vh - 104px) * 0.733333));
+  width: min(440px, calc(100vw - 40px), calc((100dvh - 104px) * 0.733333));
+  aspect-ratio: 11 / 15;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}

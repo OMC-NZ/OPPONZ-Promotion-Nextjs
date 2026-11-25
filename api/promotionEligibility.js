@@ -4,21 +4,23 @@ const VERIFY_ELIGIBILITY_ENDPOINT = "/api/backend/promotions/verify-imei-purchas
 
 const isGiftVisible = (gift) => [0, 2].includes(Number(gift?.status ?? 0));
 
-const buildGiftItems = (gifts, promotionId) => {
+export const buildGiftItems = (gifts, promotionId) => {
     const groups = new Map();
 
     gifts.filter(isGiftVisible).forEach((gift) => {
         const name = gift.name || "Gift";
         const nameKey = name.trim().toLowerCase();
+        const giftComb = String(gift.gift_comb ?? "").trim();
+        const groupKey = JSON.stringify([giftComb, nameKey]);
         const color = gift.color || "";
         const colorKey = color.trim().toLowerCase() || "included";
         const status = Number(gift.status ?? 0);
 
-        if (!groups.has(nameKey)) {
-            groups.set(nameKey, { name, options: new Map() });
+        if (!groups.has(groupKey)) {
+            groups.set(groupKey, { name, gift_comb: giftComb, options: new Map() });
         }
 
-        const group = groups.get(nameKey);
+        const group = groups.get(groupKey);
         if (!group.options.has(colorKey)) {
             group.options.set(colorKey, {
                 label: color || "Included",
@@ -32,6 +34,7 @@ const buildGiftItems = (gifts, promotionId) => {
     return Array.from(groups.values()).map((group, groupIndex) => ({
         id: `gift-${promotionId}-${groupIndex}`,
         name: group.name,
+        gift_comb: group.gift_comb,
         options: Array.from(group.options.values()).map((option, optionIndex) => ({
             id: `gift-${promotionId}-${groupIndex}-${optionIndex}`,
             ...option,
@@ -39,12 +42,14 @@ const buildGiftItems = (gifts, promotionId) => {
     }));
 };
 
-const buildGiftNamesLabel = (giftItems) => (
-    giftItems
-        .map((giftItem) => giftItem.name)
-        .filter(Boolean)
-        .join(" + ")
-);
+const buildGiftNamesLabel = (giftItems) => {
+    const combinations = new Map();
+    giftItems.forEach((item) => {
+        if (!combinations.has(item.gift_comb)) combinations.set(item.gift_comb, []);
+        combinations.get(item.gift_comb).push(item.name);
+    });
+    return Array.from(combinations.values(), (names) => names.join(" + ")).join(" OR ");
+};
 
 const normalizePromotion = (promotion) => {
     const channelName = promotion.channel?.name || "";
