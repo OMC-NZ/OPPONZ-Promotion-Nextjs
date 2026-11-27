@@ -60,11 +60,142 @@
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
 }
 
-.placeholder {
-  width: min(440px, calc(100vw - 40px), calc((100vh - 104px) * 0.733333));
-  width: min(440px, calc(100vw - 40px), calc((100dvh - 104px) * 0.733333));
-  aspect-ratio: 11 / 15;
+.notice {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 40px));
+  max-height: min(var(--artwork-max-size), calc(100vh - 104px));
+  max-height: min(var(--artwork-max-size), calc(100dvh - 104px));
+  padding: 44px 28px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 6px;
-  background: #fff;
+  background-color: #fff;
+  background-image: url("/imgs/xmbg.png");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  color: #111;
+  text-align: center;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.noticeLogo {
+  display: block;
+  width: 102px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.noticeEyebrow {
+  margin: 32px 0 0;
+  color: #07531c;
+  font-family: "OPPOSans-Bold";
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.noticeTitle {
+  display: grid;
+  gap: 2px;
+  margin: 24px 0 0;
+  font-family: "OPPOSans-Bold";
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.noticeIntro {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.noticeIntro time {
+  font-family: "OPPOSans-Bold";
+}
+
+.noticeContact {
+  margin: 28px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.noticeContact a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  color: #07531c;
+  font-family: "OPPOSans-Bold";
+  font-size: 19px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.noticeContact a:focus-visible {
+  outline: 2px solid #07531c;
+  outline-offset: 4px;
+}
+
+.noticeDivider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.noticeDivider::before,
+.noticeDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #07531c;
+}
+
+.noticeDivider svg {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  color: #860d25;
+  fill: currentColor;
+}
+
+.noticeWishes {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .notice {
+    padding: 36px 20px 26px;
+  }
+
+  .noticeLogo {
+    width: 88px;
+  }
+
+  .noticeEyebrow {
+    margin-top: 28px;
+    font-size: 14px;
+  }
+
+  .noticeTitle {
+    margin-top: 22px;
+    font-size: 24px;
+  }
+
+  .noticeIntro,
+  .noticeContact,
+  .noticeWishes {
+    font-size: 14px;
+  }
+
+  .noticeContact a {
+    font-size: 17px;
+  }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
 import style from "./style.module.css";
+import HolidayNotice from "./HolidayNotice";
 
 export default function HomeAnnouncement({ enabled = true, imageSrc = "", imageAlt }) {
     const dialogRef = useRef(null);
@@ -100,7 +101,7 @@ export default function HomeAnnouncement({ enabled = true, imageSrc = "", imageA
                         onError={() => setImage(null)}
                     />
                 ) : (
-                    <div className={style.placeholder} aria-hidden="true" />
+                    <HolidayNotice />
                 )}
             </div>
         </dialog>,

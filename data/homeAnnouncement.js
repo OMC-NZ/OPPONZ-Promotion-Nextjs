@@ -1,8 +1,8 @@
 const homeAnnouncement = {
     enabled: false,
-    // Public image URL. Empty shows a blank panel until artwork is provided.
+    // Public image URL. Empty shows the HTML holiday notice.
     imageSrc: "",
-    imageAlt: "OPPO Promotions announcement",
+    imageAlt: "Christmas and New Year customer support notice",
 };
 
 export default homeAnnouncement;
