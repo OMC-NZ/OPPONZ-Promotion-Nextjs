@@ -9,7 +9,7 @@ export default function HolidayNotice() {
             <p className={style.noticeEyebrow}>HOLIDAY NOTICE</p>
             <h2 className={style.noticeTitle} id="holiday-notice-title">
                 <span>Christmas &amp; New Year</span>
-                <span>Delivery & Support</span>
+                <span>Service Update</span>
             </h2>
             <p className={style.noticeIntro}>
                 From <time dateTime="2026-12-21">21st Dec 2026</time> to{" "}
