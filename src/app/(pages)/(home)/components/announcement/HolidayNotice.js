@@ -14,7 +14,7 @@ export default function HolidayNotice() {
             <p className={style.noticeIntro}>
                 From <time dateTime="2026-12-21">21st Dec 2026</time> to{" "}
                 <time dateTime="2027-01-04">4th Jan 2027</time> (inclusive), 
-                From 21 December 2026 to 4 January 2027 (inclusive), deliveries may take longer than usual, with customer support available via email only (excluding public holidays).
+                deliveries may take longer than usual, with customer support available via email only (excluding public holidays).
             </p>
 
             <p className={style.noticeIntro}>We appreciate your patience and understanding.</p>
